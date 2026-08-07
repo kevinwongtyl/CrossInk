@@ -573,6 +573,30 @@ void BookmarkStore::deleteForFilePath(const std::string& filePath, const std::st
   }
 }
 
+bool BookmarkStore::readStoredIdentity(const std::string& filePath, const std::string& bookType, std::string& title,
+                                       std::string& author) {
+  std::string path = currentStoreFilePathForBook(filePath, bookType);
+  if (!Storage.exists(path.c_str())) {
+    const std::string legacyPath = legacyStoreFilePathForBook(filePath, bookType);
+    if (legacyPath == path || !Storage.exists(legacyPath.c_str())) {
+      return false;
+    }
+    path = legacyPath;
+  }
+
+  // The header's bookType is derived from the file name, which the caller already knows,
+  // so pass no name and take only the identity fields.
+  BookmarkFileHeader header;
+  if (!readBookmarkFileHeader(path, nullptr, header)) {
+    LOG_ERR("BKS", "Failed to read bookmark header for identity: %s", path.c_str());
+    return false;
+  }
+
+  title = header.title;
+  author = header.author;
+  return true;
+}
+
 bool BookmarkStore::migrateForFilePath(const std::string& oldFilePath, const std::string& newFilePath,
                                        const std::string& title, const std::string& author,
                                        const std::string& bookType) {

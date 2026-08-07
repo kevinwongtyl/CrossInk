@@ -14,6 +14,7 @@
 
 #include "CrossPointSettings.h"
 #include "util/BookCacheUtils.h"
+#include "util/BookMoveUtils.h"
 
 namespace {
 constexpr const char* HIDDEN_ITEMS[] = {"System Volume Information", "XTCache"};
@@ -551,6 +552,11 @@ void WebDAVHandler::handleMove(WebServer& s) {
   file.close();
 
   if (success) {
+    // Best effort: the file has already moved, so a failed state migration must not be
+    // reported as a failed move.
+    if (!BookMoveUtils::migrateMovedEpubStateByPath(srcPath.c_str(), dstPath.c_str())) {
+      LOG_ERR("DAV", "Failed to migrate book state after move: %s -> %s", srcPath.c_str(), dstPath.c_str());
+    }
     s.send(dstExists ? 204 : 201);
   } else {
     s.send(500, "text/plain", "Move failed");

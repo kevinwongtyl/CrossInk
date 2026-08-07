@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- Moving or renaming a book from the web file manager, or over WebDAV, no longer loses its highlights, bookmarks and reading position. They now follow the book to its new location, the same way they already did when CrossInk moved a finished book to the Read folder.
+
 ## [v1.4.0.1] - 2026-07-28
 
 ### Added

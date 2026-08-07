@@ -156,7 +156,8 @@ Form parameters:
 | `name` | Yes | New file name, not a path |
 
 Only files can be renamed through this endpoint. The old EPUB cache path is
-cleared before the rename.
+cleared before the rename. For EPUBs, clippings, bookmarks, reading position and
+the recents entry are then migrated to the new path.
 
 ### `POST /move`
 
@@ -174,7 +175,8 @@ Form parameters:
 | `dest` | Yes | Existing destination folder |
 
 Only files can be moved through this endpoint. The old EPUB cache path is
-cleared before the move.
+cleared before the move. For EPUBs, clippings, bookmarks, reading position and
+the recents entry are then migrated to the new path.
 
 ### `POST /delete`
 

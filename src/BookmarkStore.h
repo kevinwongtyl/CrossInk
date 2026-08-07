@@ -61,6 +61,12 @@ class BookmarkStore {
   // bookType must be "epub", "xtc", or "txt".
   static void deleteForFilePath(const std::string& filePath, const std::string& bookType);
 
+  // Read the title and author recorded in this book's bookmark file header without loading
+  // its bookmarks. Falls back to the legacy store path. Returns false when no bookmark file
+  // exists for the path or its header is unreadable, leaving title and author untouched.
+  static bool readStoredIdentity(const std::string& filePath, const std::string& bookType, std::string& title,
+                                 std::string& author);
+
   // Rewrite bookmark storage to follow a file move/rename while preserving existing bookmarks.
   // oldFilePath and newFilePath must refer to the same logical book.
   static bool migrateForFilePath(const std::string& oldFilePath, const std::string& newFilePath,

@@ -308,6 +308,26 @@ void ClippingStore::deleteForFilePath(const std::string& filePath, const std::st
   }
 }
 
+bool ClippingStore::readStoredIdentity(const std::string& filePath, const std::string& bookType, std::string& title,
+                                       std::string& author) {
+  const std::string path = storeFilePathForBook(filePath, bookType);
+  if (!Storage.exists(path.c_str())) {
+    return false;
+  }
+
+  // The header's bookType is derived from the file name, which the caller already knows,
+  // so pass no name and take only the identity fields.
+  ClippingFileHeader header;
+  if (!readClippingFileHeader(path, nullptr, header)) {
+    LOG_ERR("CLIP", "Failed to read clipping header for identity: %s", path.c_str());
+    return false;
+  }
+
+  title = header.title;
+  author = header.author;
+  return true;
+}
+
 bool ClippingStore::migrateForFilePath(const std::string& oldFilePath, const std::string& newFilePath,
                                        const std::string& title, const std::string& author,
                                        const std::string& bookType) {

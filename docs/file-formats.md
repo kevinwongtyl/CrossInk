@@ -190,11 +190,16 @@ bytes of the selected text and is append-only. Removing a clipping from the
 reader deletes or rewrites only the binary clipping file; it does not remove
 previous entries from `/My Clippings.txt`.
 
-When CrossInk moves an EPUB through its built-in move-to-Read flow, it rewrites
-the clipping file under the new path-derived name and removes the old one. If a
-book is renamed or moved outside CrossInk, the path hash changes, so the old
-clipping file may no longer be associated with the book until the file is moved
-back or the clipping store is migrated.
+Whenever CrossInk itself moves or renames an EPUB, it rewrites the clipping file
+under the new path-derived name and removes the old one. This covers the built-in
+move-to-Read flow, the web file manager's rename and move actions, and WebDAV
+`MOVE`. Bookmarks, reading position and the recents entry follow the book the
+same way.
+
+Moving or renaming a book with the SD card mounted on a computer still changes
+the path hash without CrossInk running, so the old clipping file stays associated
+with the previous path until the file is moved back or the clipping store is
+migrated by hand.
 
 ## `stats_v5.bin`
 

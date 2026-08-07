@@ -58,6 +58,13 @@ class ClippingStore {
   static bool hasAnyClippings();
   static bool getAllClippedBooks(std::vector<ClippedBookEntry>& out);
   static void deleteForFilePath(const std::string& filePath, const std::string& bookType);
+
+  // Read the title and author recorded in this book's clipping file header without
+  // loading its clippings. Returns false when no clipping file exists for the path or
+  // its header is unreadable, leaving title and author untouched.
+  static bool readStoredIdentity(const std::string& filePath, const std::string& bookType, std::string& title,
+                                 std::string& author);
+
   static bool migrateForFilePath(const std::string& oldFilePath, const std::string& newFilePath,
                                  const std::string& title, const std::string& author, const std::string& bookType);
 

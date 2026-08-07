@@ -1,6 +1,7 @@
 #include "BookMoveUtils.h"
 
 #include <Epub.h>
+#include <FsHelpers.h>
 #include <HalStorage.h>
 #include <Logging.h>
 
@@ -72,6 +73,33 @@ bool migrateMovedEpubState(const std::string& oldPath, const std::string& newPat
   }
 
   return ok;
+}
+
+bool migrateMovedEpubStateByPath(const std::string& oldPath, const std::string& newPath) {
+  if (oldPath.empty() || newPath.empty() || oldPath == newPath) {
+    return true;
+  }
+  // migrateMovedEpubState is EPUB-specific: it hardcodes the "epub" store type and uses
+  // Epub::cachePathForFilePath. Anything else is left alone.
+  if (!FsHelpers::hasEpubExtension(oldPath)) {
+    return true;
+  }
+
+  // Recover the book's identity from whichever store still exists under the old path's
+  // hash. Both migrateForFilePath calls write these into the new file's header, so leaving
+  // them empty would blank the book's name in the in-app clipping and bookmark lists.
+  // Reading the store header avoids parsing the EPUB, which is far too expensive to do in
+  // a web request handler on this part.
+  std::string title;
+  std::string author;
+  if (!ClippingStore::readStoredIdentity(oldPath, "epub", title, author)) {
+    BookmarkStore::readStoredIdentity(oldPath, "epub", title, author);
+  }
+
+  // A web-initiated move carries no completion semantics, so the book keeps its place in
+  // recents regardless of the remove-read-books setting.
+  return migrateMovedEpubState(oldPath, newPath, Epub::cachePathForFilePath(oldPath, "/.crosspoint"), title, author,
+                               true);
 }
 
 }  // namespace BookMoveUtils

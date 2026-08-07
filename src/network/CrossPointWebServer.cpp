@@ -34,6 +34,7 @@
 #include "html/StyleCss.generated.h"
 #include "html/js/jszip_minJs.generated.h"
 #include "util/BookCacheUtils.h"
+#include "util/BookMoveUtils.h"
 #include "util/StringUtils.h"
 
 namespace {
@@ -942,6 +943,11 @@ void CrossPointWebServer::handleRename() const {
 
   if (success) {
     LOG_DBG("WEB", "Renamed file: %s -> %s", itemPath.c_str(), newPath.c_str());
+    // Best effort: the file has already moved, so a failed state migration must not be
+    // reported as a failed rename.
+    if (!BookMoveUtils::migrateMovedEpubStateByPath(itemPath.c_str(), newPath.c_str())) {
+      LOG_ERR("WEB", "Failed to migrate book state after rename: %s -> %s", itemPath.c_str(), newPath.c_str());
+    }
     server->send(200, "text/plain", "Renamed successfully");
   } else {
     LOG_ERR("WEB", "Failed to rename file: %s -> %s", itemPath.c_str(), newPath.c_str());
@@ -1033,6 +1039,11 @@ void CrossPointWebServer::handleMove() const {
 
   if (success) {
     LOG_DBG("WEB", "Moved file: %s -> %s", itemPath.c_str(), newPath.c_str());
+    // Best effort: the file has already moved, so a failed state migration must not be
+    // reported as a failed move.
+    if (!BookMoveUtils::migrateMovedEpubStateByPath(itemPath.c_str(), newPath.c_str())) {
+      LOG_ERR("WEB", "Failed to migrate book state after move: %s -> %s", itemPath.c_str(), newPath.c_str());
+    }
     server->send(200, "text/plain", "Moved successfully");
   } else {
     LOG_ERR("WEB", "Failed to move file: %s -> %s", itemPath.c_str(), newPath.c_str());
